@@ -50,7 +50,7 @@ body {
 }
 .wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .kicker { font: 600 11px var(--f-mono); letter-spacing: .28em; text-transform: uppercase; color: var(--gold); margin: 0 0 6px; }
 .logo {
   font-family: var(--f-display); font-weight: 400; font-size: clamp(40px, 9.5vw, 64px);
@@ -182,9 +182,7 @@ details p { margin: 8px 0 0; max-width: 64ch; }
 <div class="wrap">
   <header>
     <div>
-      <p class="kicker">★ The daily word act ★</p>
       <h1 class="logo">High<span class="w2">wire</span></h1>
-      <p class="tag">Find the word that sits right between two others.</p>
     </div>
     <div class="hud">
       <div class="pips" id="pips" aria-label="Progress"></div>
@@ -193,17 +191,12 @@ details p { margin: 8px 0 0; max-width: 64ch; }
   </header>
 
   <div class="stage">
-    <canvas id="scene" role="img" aria-label="A tightrope walker on a wire strung between two rooftops. Each rooftop sign shows one of the two words."></canvas>
+    <canvas id="scene" role="img" aria-label="A tightrope walker on a wire between two circus platforms. Each marquee sign shows one of the two words."></canvas>
     <div class="timer" id="timerWrap" hidden><i id="timerBar"></i></div>
   </div>
 
   <section class="panel" id="panel" aria-live="polite"></section>
 
-  <details>
-    <summary>How scoring works</summary>
-    <p>Every word has a meaning fingerprint, an embedding from Amazon Titan Text Embeddings. For each pair, all 50,000 words in the dictionary are ranked by how close they are to each sign word. Your word's fit for each side comes from its rank, and its score comes from how its weaker fit ranks against every other word. The single best middle in the dictionary scores 100.</p>
-    <p>Common words are scored ahead of time, so most guesses never leave your browser. Rare words, names and two-word phrases are scored live by a small AWS Lambda function and saved, so nobody waits on the same word twice.</p>
-  </details>
 </div>
 
 <script>
@@ -215,8 +208,8 @@ const CFG = window.HIGHWIRE_CONFIG || {};
 const API_URL = String(CFG.apiUrl || "").trim();
 const ROUND_MS = 15000;
 const LATE_MS = 5000;           // timer bar turns red
-const ADVANCE_MS = 3000;        // pause after a landing before the next pair
-const ADVANCE_FELL_MS = 2600;   // pause after a fall
+const ADVANCE_MS = 7000;        // pause after a landing before the next pair
+const ADVANCE_FELL_MS = 7000;   // pause after a fall
 const FALL_BELOW = 30;
 let DAY = null, PAIRS = [];
 
