@@ -345,3 +345,24 @@ body::before {
     .card-wide .card-body { align-content: center; padding: 2rem; }
     .card-wide h3 { font-size: 2.25rem; }
 }
+
+/* Highwire tab: the game page fills the space under the nav. Its colors match
+   the game's own night-circus background so the frame edge disappears. */
+.game-page { display: flex; flex-direction: column; min-height: calc(100dvh - 3.4rem); background: #170f2b; }
+.game-bar {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-block: 0.75rem;
+    padding-left: max(20px, env(safe-area-inset-left, 0px));
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    color: #f6ead2;
+}
+.game-bar h1 { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
+.game-bar p { margin: 0; flex: 1; min-width: 0; color: #b9aacb; font-size: 0.92rem; }
+.game-full { color: #ffc94d; font-size: 0.92rem; text-underline-offset: 0.2em; }
+.game-frame { flex: 1; display: block; width: 100%; min-height: 640px; border: 0; background: #170f2b; }

@@ -2,9 +2,14 @@ import { useEffect, useState } from 'react';
 import Nav, { type Tab } from './components/Nav';
 import Home from './pages/Home';
 import Projects from './pages/Projects';
+import Highwire from './pages/Highwire';
 
-// Tabs are plain hashes (#home, #projects) so links work on GitHub Pages without a router.
-const readTab = (): Tab => (window.location.hash === '#projects' ? 'projects' : 'home');
+// Tabs are plain hashes (#home, #projects, #highwire) so links work on GitHub Pages without a router.
+const readTab = (): Tab => {
+    if (window.location.hash === '#projects') return 'projects';
+    if (window.location.hash === '#highwire') return 'highwire';
+    return 'home';
+};
 
 export default function App() {
     const [tab, setTab] = useState<Tab>(readTab);
@@ -19,13 +24,16 @@ export default function App() {
     }, []);
 
     useEffect(() => {
-        document.title = tab === 'projects' ? 'Projects · Joel Lozano' : 'Joel Lozano · Full-stack engineer';
+        document.title =
+            tab === 'projects' ? 'Projects · Joel Lozano'
+            : tab === 'highwire' ? 'Highwire · Joel Lozano'
+            : 'Joel Lozano · Full-stack engineer';
     }, [tab]);
 
     return (
         <>
             <Nav tab={tab} />
-            <main>{tab === 'projects' ? <Projects /> : <Home />}</main>
+            <main>{tab === 'projects' ? <Projects /> : tab === 'highwire' ? <Highwire /> : <Home />}</main>
         </>
     );
 }

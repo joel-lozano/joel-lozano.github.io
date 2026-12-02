@@ -37,6 +37,16 @@ export type Project = {
  */
 export const projects: Project[] = [
     {
+        slug: 'highwire',
+        title: 'Highwire',
+        tagline: 'Daily word game: walk the wire between two meanings',
+        category: 'AI',
+        year: 2026,
+        stack: ['Amazon Bedrock', 'Embeddings', 'AWS Lambda', 'DynamoDB', 'Canvas'],
+        featured: true,
+        links: { demo: '#highwire' },
+    },
+    {
         slug: 'article-generator',
         title: 'Article Generator',
         tagline: 'Type a topic, get an illustrated article read aloud',
