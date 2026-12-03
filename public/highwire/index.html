@@ -185,6 +185,7 @@ details p { margin: 8px 0 0; max-width: 64ch; }
   .stage { flex: 1 1 0; min-height: 120px; border-radius: 14px; order: 2; }
   canvas#scene { aspect-ratio: auto; height: 100%; }
   .panel { flex: none; padding: 12px 14px; gap: 9px; border-radius: 14px; order: 1; }
+  .panel:not(.ticket) { min-height: 196px; }   /* answer, drumroll and result panels share one height, so the stage never jumps */
   /* The question sits above the scene so the phone keyboard only covers the scene. */
   .panel > .timer { position: static; height: 5px; border-radius: 3px; background: var(--panel-2); overflow: hidden; }
   .eyebrow { font-size: 11px; }
@@ -664,8 +665,8 @@ function drawStar(x, y, r, color) {
 function drawSpotlight(x, y, h) {
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
-  const beam = ctx.createLinearGradient(0, 0, 0, y + h);
-  beam.addColorStop(0, "rgba(255,236,190,0.0)"); beam.addColorStop(1, "rgba(255,236,190,0.07)");
+  const beam = ctx.createLinearGradient(0, 0, 0, y + h * 0.8);   // brightest around the walker, fading to nothing at the bottom
+  beam.addColorStop(0, "rgba(255,236,190,0.0)"); beam.addColorStop(0.55, "rgba(255,236,190,0.07)"); beam.addColorStop(1, "rgba(255,236,190,0)");
   ctx.fillStyle = beam; ctx.beginPath();
   ctx.moveTo(x - W * 0.02, 0); ctx.lineTo(x + W * 0.02, 0); ctx.lineTo(x + h * 0.9, y + h * 0.8); ctx.lineTo(x - h * 0.9, y + h * 0.8); ctx.closePath(); ctx.fill();
   const glow = ctx.createRadialGradient(x, y, 0, x, y, h * 1.3);
@@ -769,7 +770,7 @@ function startRound(i) {
 
 function renderPlay(value) {
   const i = state.i, p = PAIRS[i];
-  panel.innerHTML = ""; panel.classList.remove("ticket");
+  panel.innerHTML = ""; panel.classList.remove("ticket"); panel.style.minHeight = "";
   panel.append(el("div", "eyebrow", "Pair " + (i + 1) + " of " + PAIRS.length));
   const h = el("h2", "prompt"); h.append("What's between "); h.append(el("span", "wa", p.a)); h.append(" and "); h.append(el("span", "wb", p.b)); h.append("?");
   panel.append(h);
@@ -800,6 +801,7 @@ function startTimer(ms) {
 }
 
 function renderStepping(word) {
+  panel.style.minHeight = panel.offsetHeight + "px";   // keep the answer panel's size so the stage doesn't jump
   panel.innerHTML = "";
   panel.append(el("div", "eyebrow", "Pair " + (state.i + 1) + " of " + PAIRS.length + (word ? " \u00b7 Drumroll\u2026" : "")));
   const h = el("h2", "prompt");
