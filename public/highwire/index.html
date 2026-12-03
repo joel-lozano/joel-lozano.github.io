@@ -182,9 +182,11 @@ details p { margin: 8px 0 0; max-width: 64ch; }
   .pips i { width: 12px; height: 5px; }
   .total { font-size: 13px; }
   .total b { font-size: 16px; }
-  .stage { flex: 1 1 0; min-height: 120px; border-radius: 14px; }
+  .stage { flex: 1 1 0; min-height: 120px; border-radius: 14px; order: 2; }
   canvas#scene { aspect-ratio: auto; height: 100%; }
-  .panel { flex: none; padding: 12px 14px; gap: 9px; border-radius: 14px; }
+  .panel { flex: none; padding: 12px 14px; gap: 9px; border-radius: 14px; order: 1; }
+  /* The question sits above the scene so the phone keyboard only covers the scene. */
+  .panel > .timer { position: static; height: 5px; border-radius: 3px; background: var(--panel-2); overflow: hidden; }
   .eyebrow { font-size: 11px; }
   .prompt { font-size: 20px; line-height: 1.15; }
   input#guess { font-size: 17px; padding: 10px 12px; }
@@ -225,7 +227,7 @@ details p { margin: 8px 0 0; max-width: 64ch; }
     </div>
   </header>
 
-  <div class="stage">
+  <div class="stage" id="stage">
     <canvas id="scene" role="img" aria-label="A tightrope walker on a wire between two circus platforms. Each marquee sign shows one of the two words."></canvas>
     <div class="timer" id="timerWrap" hidden><i id="timerBar"></i></div>
   </div>
@@ -346,6 +348,15 @@ function rankFor(total) {
 const state = { phase: "intro", i: 0, results: [], deadline: 0 };
 const $ = id => document.getElementById(id);
 const panel = $("panel");
+// The round timer sits along the bottom of the scene, except on phones, where
+// it moves into the question panel so the keyboard never covers it.
+const TIMER = $("timerWrap"), TIMER_BAR = $("timerBar");
+const PHONE = window.matchMedia("(max-width: 520px)");
+function placeTimer() {
+  if (PHONE.matches) panel.prepend(TIMER);
+  else if (TIMER.parentNode !== $("stage")) $("stage").append(TIMER);
+}
+if (PHONE.addEventListener) PHONE.addEventListener("change", () => { if (state.phase === "play") placeTimer(); });
 const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- Scene: inside the big top ---------- */
@@ -757,18 +768,19 @@ function renderPlay(value) {
   f.append(inp, go); panel.append(f);
   const msg = el("div", "msg"); msg.id = "msg"; panel.append(msg);
   f.addEventListener("submit", e => { e.preventDefault(); submit(inp.value); });
+  placeTimer();
   inp.focus({ preventScroll: true });
 }
 
 function startTimer(ms) {
   state.phase = "play";
   state.deadline = performance.now() + ms;
-  $("timerWrap").hidden = false;
+  TIMER.hidden = false;
   cancelAnimationFrame(timerRAF);
   const tick = () => {
     if (state.phase !== "play") return;
     const left = state.deadline - performance.now();
-    const bar = $("timerBar"); bar.style.transform = "scaleX(" + Math.max(0, left / ROUND_MS) + ")"; bar.classList.toggle("late", left < LATE_MS);
+    const bar = TIMER_BAR; bar.style.transform = "scaleX(" + Math.max(0, left / ROUND_MS) + ")"; bar.classList.toggle("late", left < LATE_MS);
     if (left <= 0) { timeUp(); return; }
     timerRAF = requestAnimationFrame(tick);
   };
@@ -851,7 +863,7 @@ function timeUp() { finish({ word: null, fa: 0, fb: 0, s: 0, t: 0.04 }); }
 
 function finish(r) {
   state.phase = "result"; state.advanceAt = 0;
-  cancelAnimationFrame(timerRAF); $("timerWrap").hidden = true;
+  cancelAnimationFrame(timerRAF); TIMER.hidden = true;
   if (r.s < FALL_BELOW) r.s = 0;           // a fall scores nothing
   state.results[state.i] = r;
   walkTo(r.t, r.s, walker.mode === "creep" ? walker.t : EDGE);
