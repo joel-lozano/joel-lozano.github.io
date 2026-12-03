@@ -464,7 +464,8 @@ function frame(now) {
   drawBunting(now);
   drawRing(g);
   drawRig(g);
-  drawSign(0, signs.a, COL.a, g, now); drawSign(1, signs.b, COL.b, g, now);
+  const sz = signSize(signs.a, signs.b);
+  drawSign(0, signs.a, COL.a, g, now, sz); drawSign(1, signs.b, COL.b, g, now, sz);
 
   // walker position
   const h = H * 0.17;
@@ -601,16 +602,24 @@ function drawRig(g) {
   }
 }
 
-function drawSign(side, text, color, g, now) {
-  const cxRaw = poleX(side, g);
+// Both billboards share one size: the font that fits the longer word, and the
+// same box, so a short word and a long word never get mismatched signs.
+function signSize(a, b) {
+  const maxW = W * 0.28;
   let fs = Math.min(H * 0.085, 40);
   ctx.font = `400 ${fs}px ${CSSV("--f-display")}`;
-  let m = ctx.measureText(text).width;
-  const maxW = W * 0.28;
-  if (m > maxW) { fs *= maxW / m; ctx.font = `400 ${fs}px ${CSSV("--f-display")}`; m = ctx.measureText(text).width; }
-  const pad = fs * 0.55, bw = m + pad * 2, bh = fs * 1.55;
+  const widest = Math.max(ctx.measureText(a).width, ctx.measureText(b).width);
+  if (widest > maxW) fs *= maxW / widest;
+  const pad = fs * 0.55;
+  return { fs, bw: Math.min(maxW, widest * fs / Math.min(H * 0.085, 40)) + pad * 2, bh: fs * 1.55 };
+}
+
+function drawSign(side, text, color, g, now, sz) {
+  const cxRaw = poleX(side, g);
+  const { fs, bw, bh } = sz;
+  ctx.font = `400 ${fs}px ${CSSV("--f-display")}`;
   const cx = side ? Math.min(W - bw / 2 - 6, cxRaw) : Math.max(bw / 2 + 6, cxRaw);
-  const top = g.y0 - H * 0.07 - bh;
+  const top = g.y0 - H * 0.22 - bh;          // above the walker's top hat, so he never covers the word
   // posts down to the platform
   ctx.fillStyle = "#c9932f";
   ctx.fillRect(cx - bw * 0.28, top + bh, 2.5, g.y0 - top - bh); ctx.fillRect(cx + bw * 0.28 - 2.5, top + bh, 2.5, g.y0 - top - bh);
