@@ -44,7 +44,7 @@ export const projects: Project[] = [
         year: 2026,
         stack: ['Amazon Bedrock', 'Embeddings', 'AWS Lambda', 'DynamoDB', 'Canvas'],
         featured: true,
-        links: { demo: '#highwire' },
+        links: { demo: '/highwire/' },
     },
     {
         slug: 'article-generator',

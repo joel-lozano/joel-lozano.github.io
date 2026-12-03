@@ -35,8 +35,8 @@ export default function ProjectCard({ project, wide = false }: { project: Projec
                     <p className='card-links'>
                         {links.map((k) => {
                             const href = project.links[k]!;
-                            // Links to another tab of this site (#highwire) stay in the same window.
-                            return href.startsWith('#')
+                            // Links within this site (a #tab or a page like /highwire/) stay in the same window.
+                            return href.startsWith('#') || href.startsWith('/')
                                 ? <a key={k} href={href}>{k === 'demo' ? 'Play it' : linkLabels[k]}</a>
                                 : <a key={k} href={href} target='_blank' rel='noopener noreferrer'>{linkLabels[k]}</a>;
                         })}
