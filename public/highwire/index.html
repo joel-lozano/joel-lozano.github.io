@@ -75,6 +75,7 @@ canvas#scene { display: block; width: 100%; aspect-ratio: 16 / 9; max-width: 100
 .timer i.late { background: var(--red); }
 
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.panel.stepping { justify-content: center; }   /* drumroll text sits in the middle of the reserved space */
 .eyebrow { font: 600 12px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .prompt { font-family: var(--f-display); font-weight: 400; font-size: clamp(24px, 5.2vw, 34px); line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: .01em; }
 .wa { color: var(--a); } .wb { color: var(--b); }
@@ -739,7 +740,7 @@ function renderHud() {
 }
 
 function intro() {
-  state.phase = "intro"; panel.innerHTML = "";
+  state.phase = "intro"; panel.innerHTML = ""; panel.classList.remove("stepping");
   signs.a = "HIGH"; signs.b = "WIRE"; resetWalker(0.5, "idle");
   panel.classList.remove("ticket");
   panel.append(el("div", "eyebrow", "Tonight's show \u00b7 " + dayLabel() + " \u00b7 " + PAIRS.length + " pairs"));
@@ -770,7 +771,7 @@ function startRound(i) {
 
 function renderPlay(value) {
   const i = state.i, p = PAIRS[i];
-  panel.innerHTML = ""; panel.classList.remove("ticket"); panel.style.minHeight = "";
+  panel.innerHTML = ""; panel.classList.remove("stepping"); panel.classList.remove("ticket"); panel.style.minHeight = "";
   panel.append(el("div", "eyebrow", "Pair " + (i + 1) + " of " + PAIRS.length));
   const h = el("h2", "prompt"); h.append("What's between "); h.append(el("span", "wa", p.a)); h.append(" and "); h.append(el("span", "wb", p.b)); h.append("?");
   panel.append(h);
@@ -802,7 +803,7 @@ function startTimer(ms) {
 
 function renderStepping(word) {
   panel.style.minHeight = panel.offsetHeight + "px";   // keep the answer panel's size so the stage doesn't jump
-  panel.innerHTML = "";
+  panel.innerHTML = ""; panel.classList.add("stepping");
   panel.append(el("div", "eyebrow", "Pair " + (state.i + 1) + " of " + PAIRS.length + (word ? " \u00b7 Drumroll\u2026" : "")));
   const h = el("h2", "prompt");
   if (word) { h.append("Stepping out on "); h.append(el("span", "", "\u201C" + word + "\u201D")); h.append("\u2026"); }
@@ -902,7 +903,7 @@ function advance() {
 function renderVerdict(r) {
   const p = PAIRS[state.i];
   renderHud();
-  panel.innerHTML = "";
+  panel.innerHTML = ""; panel.classList.remove("stepping");
   const fell = r.s < FALL_BELOW;
   const v = el("div", "verdict" + (fell ? " fell" : ""));
   v.append(el("span", "num", String(r.s)), el("span", "lbl", (r.word ? label(r.s) : "Time's up") + " " + tierEmoji(r.s)));
@@ -943,7 +944,7 @@ function shareText() {
 }
 
 function end() {
-  state.phase = "end"; panel.innerHTML = ""; panel.classList.add("ticket");
+  state.phase = "end"; panel.innerHTML = ""; panel.classList.remove("stepping"); panel.classList.add("ticket");
   signs.a = "BRAVO"; signs.b = "ENCORE"; resetWalker(0.5, "idle");
   const total = totalScore();
   const stub = el("div", "stub");
@@ -999,7 +1000,7 @@ requestAnimationFrame(frame);
 panel.append(el("div", "eyebrow", "Loading tonight's wires…"));
 loadDay().then(intro).catch(err => {
   console.error(err);
-  panel.innerHTML = "";
+  panel.innerHTML = ""; panel.classList.remove("stepping");
   panel.append(el("h2", "prompt", "The wires are down."));
   panel.append(el("p", "note", "Today's puzzle didn't load. Refresh to try again."));
 });
