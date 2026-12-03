@@ -620,9 +620,12 @@ function drawSign(side, text, color, g, now, sz) {
   ctx.font = `400 ${fs}px ${CSSV("--f-display")}`;
   const cx = side ? Math.min(W - bw / 2 - 6, cxRaw) : Math.max(bw / 2 + 6, cxRaw);
   const top = g.y0 - H * 0.22 - bh;          // above the walker's top hat, so he never covers the word
-  // posts down to the platform
-  ctx.fillStyle = "#c9932f";
-  ctx.fillRect(cx - bw * 0.28, top + bh, 2.5, g.y0 - top - bh); ctx.fillRect(cx + bw * 0.28 - 2.5, top + bh, 2.5, g.y0 - top - bh);
+  // hung from the big top on two ropes, so the sign never has to line up with a platform
+  const hx = bw * 0.32;
+  ctx.strokeStyle = "#c9932f"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(cx - hx, 0); ctx.lineTo(cx - hx, top + 2); ctx.moveTo(cx + hx, 0); ctx.lineTo(cx + hx, top + 2); ctx.stroke();
+  ctx.fillStyle = "#e8b84a";
+  for (const x of [cx - hx, cx + hx]) { ctx.beginPath(); ctx.arc(x, top + 1, 2.5, 0, 7); ctx.fill(); }
   // marquee box
   const r = Math.min(10, bh * 0.25);
   ctx.fillStyle = "#1d1238"; roundRect(cx - bw / 2, top, bw, bh, r); ctx.fill();
