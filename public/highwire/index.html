@@ -186,7 +186,7 @@ details p { margin: 8px 0 0; max-width: 64ch; }
   .stage { flex: 1 1 0; min-height: 120px; border-radius: 14px; order: 2; }
   canvas#scene { aspect-ratio: auto; height: 100%; }
   .panel { flex: none; padding: 12px 14px; gap: 9px; border-radius: 14px; order: 1; }
-  .panel:not(.ticket) { min-height: 196px; position: relative; }
+  .panel:not(.ticket) { min-height: 200px; position: relative; }
   /* the result fits the same height: Next sits beside the score, and the chips need no label */
   .panel > .nextrow { position: absolute; top: 12px; right: 14px; }
   .panel > .verdict { padding-right: 112px; }
@@ -238,6 +238,22 @@ details p { margin: 8px 0 0; max-width: 64ch; }
   .panel.ticket { justify-content: flex-start; }
   .prompt { font-size: clamp(24px, 2.2vw, 30px); }
   .devbar { position: fixed; top: 8px; right: 12px; z-index: 5; background: var(--panel); }
+  /* the ticket fills the side panel: title sized to the panel's width, rows spread over the height */
+  .panel { container-type: inline-size; }
+  .panel.ticket { gap: 18px; align-self: center; height: min(100%, 620px); }
+  .ticket .rank { font-size: min(46px, 12.5cqi); overflow-wrap: anywhere; }
+  .ticket .rows { flex: 1 1 auto; justify-content: space-evenly; gap: 18px; padding-top: 18px; }
+  .ticket .row { font-size: 15px; gap: 8px; grid-template-columns: max-content minmax(40px, 1fr) max-content 3ch 1.5em; }
+  .ticket .row .ea, .ticket .row .eb { min-width: 0; }
+  .ticket .row .wire { height: 30px; }
+  .ticket .actions .btn { flex: 1; }
+}
+/* tall desktop screens: a roomier ticket instead of empty space */
+@media (min-width: 900px) and (min-height: 820px) {
+  .ticket .row { font-size: 17px; }
+  .ticket .row .wire { height: 36px; }
+  .ticket .row .em { font-size: 20px; }
+  .ticket .eyebrow { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
 </style>
@@ -1014,7 +1030,7 @@ function shareText() {
 }
 
 function end() {
-  state.phase = "end"; panel.innerHTML = ""; panel.classList.remove("stepping"); panel.classList.add("ticket");
+  state.phase = "end"; panel.innerHTML = ""; panel.classList.remove("stepping"); panel.classList.add("ticket"); panel.style.minHeight = "";
   track("finished");
   signs.a = "BRAVO"; signs.b = "ENCORE"; resetWalker(0.5, "idle");
   const total = totalScore();
@@ -1077,7 +1093,7 @@ loadDay().then(intro).catch(err => {
   panel.append(el("p", "note", "Today's puzzle didn't load. Refresh to try again."));
 });
 
-window.__hw = { lookup, normalize, touchesSign, label, rankFor, submit, state, get PAIRS() { return PAIRS; }, get DAY() { return DAY; } };
+window.__hw = { lookup, normalize, touchesSign, label, rankFor, submit, state, end, get PAIRS() { return PAIRS; }, get DAY() { return DAY; } };
 })();
 </script>
 </body>
