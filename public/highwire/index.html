@@ -384,7 +384,7 @@ function resize() {
   const n = Math.ceil(W / pitch) + 1, x0 = (W - (n - 1) * pitch) / 2;
   for (let i = 0; i < n; i++) {
     const s = base * (0.9 + R() * 0.2);
-    crowd.push({ row: 1, x: x0 + i * pitch, y: H * 0.905, s, base, pitch, phase: R() * 6, hat: R() < 0.12 });
+    crowd.push({ row: 1, x: x0 + i * pitch, y: H * 0.905, s, base, pitch, phase: R() * 6, hat: R() < 0.28 });
   }
 }
 function geo() {
@@ -576,18 +576,31 @@ function drawRing(g) {
 
 function poleX(side, g) { return side ? g.R + W * 0.04 : g.L - W * 0.04; }
 function drawRig(g) {
-  // net between the poles
-  const nl = poleX(0, g), nr = poleX(1, g);
-  const nTop = u => g.netY - H * 0.03 + H * 0.05 * 4 * u * (1 - u);
-  ctx.strokeStyle = "#e9dcc0"; ctx.globalAlpha = .35; ctx.lineWidth = 1; ctx.beginPath();
-  const cells = 26, cw = (nr - nl) / cells;
-  for (let k = 0; k <= cells; k++) {
-    const u = k / cells, x = nl + u * (nr - nl);
-    ctx.moveTo(x, nTop(u)); ctx.lineTo(x + cw, nTop(Math.min(1, u + 1 / cells)) + H * 0.035);
-    ctx.moveTo(x, nTop(u)); ctx.lineTo(x - cw, nTop(Math.max(0, u - 1 / cells)) + H * 0.035);
+  // safety net seen from slightly above: a sagging mesh with a back rope, a front rope and tie-offs to the poles
+  const nl = poleX(0, g), nr = poleX(1, g), mid = (nl + nr) / 2;
+  const NP = (u, v) => {                                        // u: left→right, v: back→front
+    const x = mid + (nl + u * (nr - nl) - mid) * (1 + 0.05 * v);
+    const y = g.netY - H * 0.045 + v * H * 0.04 + H * 0.03 * 4 * u * (1 - u) * (0.7 + 0.3 * v);
+    return [x, y];
+  };
+  const edge = (v, steps = 32) => { ctx.beginPath(); for (let k = 0; k <= steps; k++) { const [x, y] = NP(k / steps, v); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } };
+  // faint body of the net
+  ctx.beginPath();
+  for (let k = 0; k <= 32; k++) { const [x, y] = NP(k / 32, 0); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  for (let k = 32; k >= 0; k--) { const [x, y] = NP(k / 32, 1); ctx.lineTo(x, y); }
+  ctx.closePath(); ctx.fillStyle = "rgba(233,220,192,0.06)"; ctx.fill();
+  // mesh
+  ctx.strokeStyle = "#e9dcc0"; ctx.lineWidth = 1; ctx.globalAlpha = .28;
+  for (let k = 1; k < 24; k++) { const u = k / 24; ctx.beginPath(); for (let j = 0; j <= 6; j++) { const [x, y] = NP(u, j / 6); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); }
+  for (let j = 1; j < 6; j++) { edge(j / 6); ctx.stroke(); }
+  // ropes: thin back edge, thick front edge, tie-offs up to the poles
+  ctx.globalAlpha = .55; ctx.lineWidth = 1.3; edge(0); ctx.stroke();
+  ctx.globalAlpha = .9; ctx.lineWidth = 2.4; ctx.strokeStyle = "#f0e4c8"; edge(1); ctx.stroke();
+  ctx.globalAlpha = .6; ctx.lineWidth = 1.2; ctx.strokeStyle = "#e9dcc0"; ctx.beginPath();
+  for (const u of [0, 1]) {
+    const px = poleX(u, g);
+    for (const v of [0, 1]) { const [x, y] = NP(u, v); ctx.moveTo(x, y); ctx.lineTo(px, g.netY - H * 0.09); }
   }
-  ctx.stroke(); ctx.globalAlpha = .8; ctx.lineWidth = 2; ctx.beginPath();
-  for (let k = 0; k <= 30; k++) { const u = k / 30; const x = nl + u * (nr - nl); k ? ctx.lineTo(x, nTop(u)) : ctx.moveTo(x, nTop(u)); }
   ctx.stroke(); ctx.globalAlpha = 1;
   // striped poles and platforms
   for (const side of [0, 1]) {
@@ -720,7 +733,6 @@ function drawSeats(people) {
     const velvet = ctx.createLinearGradient(0, top + pad, 0, H);
     velvet.addColorStop(0, "#9a2238"); velvet.addColorStop(1, "#4e0f1f");
     ctx.fillStyle = velvet; roundRect(x + pad, top + pad, w - pad * 2, H - top, r * 0.7); ctx.fill();   // velvet cushion
-    ctx.fillStyle = "rgba(255,255,255,0.08)"; roundRect(x + pad * 1.6, top + pad * 1.5, w - pad * 3.2, base * 0.12, base * 0.06); ctx.fill();  // sheen
   }
 }
 
