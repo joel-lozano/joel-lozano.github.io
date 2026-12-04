@@ -818,10 +818,51 @@ function renderHud() {
   $("total").innerHTML = "<b>" + totalScore() + "</b> / " + maxScore();
 }
 
+/* ---------- One show a day ----------
+   Each browser keeps today's results, like Wordle: finish and you get your
+   ticket back on every visit until tomorrow's puzzle; leave mid-game and you
+   pick up at the next pair. ?dev and ?day= turn this off so any day can be replayed. */
+const PERSIST = !(PARAMS.has("dev") || PARAMS.has("day"));
+function saveKey() { return "highwire:" + DAY.date; }
+function save(done) {
+  if (!PERSIST) return;
+  try { localStorage.setItem(saveKey(), JSON.stringify({ results: state.results, done: !!done })); } catch (e) { /* storage blocked: the game still works, it just won't remember */ }
+}
+function loadSaved() {
+  if (!PERSIST) return null;
+  try { const v = JSON.parse(localStorage.getItem(saveKey()) || "null"); return v && Array.isArray(v.results) ? v : null; } catch (e) { return null; }
+}
+function resume() {
+  const saved = loadSaved();
+  if (saved) {
+    state.results = saved.results.slice(0, PAIRS.length).filter(Boolean);
+    if (saved.done || state.results.length >= PAIRS.length) return end();
+  }
+  intro();
+}
+function begin() { startRound(state.results.length); }
+// Time until local midnight, when the next show opens.
+function untilTomorrow() {
+  const now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const mins = Math.max(0, Math.ceil((next - now) / 60000));
+  return mins >= 60 ? Math.floor(mins / 60) + "h " + (mins % 60) + "m" : mins + "m";
+}
+
 function intro() {
   state.phase = "intro"; panel.innerHTML = ""; panel.classList.remove("stepping");
   signs.a = "HIGH"; signs.b = "WIRE"; resetWalker(0.5, "idle");
   panel.classList.remove("ticket");
+  const done = state.results.length;
+  state.i = done;
+  if (done) {
+    panel.append(el("div", "eyebrow", "Intermission \u00b7 " + dayLabel() + " \u00b7 pair " + (done + 1) + " of " + PAIRS.length));
+    panel.append(el("h2", "prompt", "Welcome back. The show goes on."));
+    panel.append(el("p", "note", "Your first " + (done === 1 ? "pair is" : done + " pairs are") + " in the books. Step back out for the rest."));
+    const b = el("button", "btn", "Pick up where you left off"); b.type = "button"; b.addEventListener("click", begin);
+    const row = el("div", "actions"); row.append(b); panel.append(row);
+    renderHud();
+    return;
+  }
   panel.append(el("div", "eyebrow", "Tonight's show \u00b7 " + dayLabel() + " \u00b7 " + PAIRS.length + " pairs"));
   panel.append(el("h2", "prompt", "Walk the wire between two words."));
   const ul = el("ul", "howto");
@@ -832,7 +873,7 @@ function intro() {
     ["You get ", "15 seconds per pair. Press Enter to keep moving."]
   ].forEach(([x, y]) => { const li = el("li"); li.append(x); li.append(el("b", "", y)); ul.append(li); });
   panel.append(ul);
-  const b = el("button", "btn", "Step right up"); b.type = "button"; b.addEventListener("click", () => startRound(0));
+  const b = el("button", "btn", "Step right up"); b.type = "button"; b.addEventListener("click", begin);
   const row = el("div", "actions"); row.append(b); panel.append(row);
   renderHud();
 }
@@ -967,6 +1008,7 @@ function finish(r) {
   cancelAnimationFrame(timerRAF); TIMER.hidden = true;
   if (r.s < FALL_BELOW) r.s = 0;           // a fall scores nothing
   state.results[state.i] = r;
+  save(false);
   walkTo(r.t, r.s, walker.mode === "creep" ? walker.t : EDGE);
   renderStepping(r.word);
 }
@@ -1044,7 +1086,8 @@ function fitOneLine(node) {
 
 function end() {
   state.phase = "end"; panel.innerHTML = ""; panel.classList.remove("stepping"); panel.classList.add("ticket"); panel.style.minHeight = "";
-  track("finished");
+  if (!(loadSaved() || {}).done) track("finished");    // count a finish once, not on every revisit
+  save(true);
   signs.a = "BRAVO"; signs.b = "ENCORE"; resetWalker(0.5, "idle");
   const total = totalScore();
   const stub = el("div", "stub");
@@ -1071,7 +1114,14 @@ function end() {
   const copy = el("button", "btn", "Copy result"); copy.type = "button";
   const again = el("button", "btn ghost", "Play again"); again.type = "button";
   const note = el("span", "note");
-  actions.append(copy, again, note); panel.append(actions);
+  actions.append(copy); if (!PERSIST) actions.append(again);   // one show a day; ?dev can replay
+  actions.append(note); panel.append(actions);
+  if (PERSIST) {
+    const next = el("p", "note nextshow");
+    const tick = () => { if (!next.isConnected) return clearInterval(timerId); next.textContent = "Next show in " + untilTomorrow() + "."; };
+    panel.append(next);
+    const timerId = setInterval(tick, 30000); tick();
+  }
   const share = el("div", "share"); panel.append(share);
   copy.addEventListener("click", () => {
     track("shared");
@@ -1092,7 +1142,7 @@ document.addEventListener("keydown", e => {
   if (e.key !== "Enter" || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.target && e.target.closest && e.target.closest("button, select, textarea, input")) return;  // those handle Enter themselves
   if (state.phase === "result" && state.advanceAt) { e.preventDefault(); advance(); }
-  else if (state.phase === "intro" && PAIRS.length) { e.preventDefault(); startRound(0); }
+  else if (state.phase === "intro" && PAIRS.length) { e.preventDefault(); begin(); }
 });
 
 window.addEventListener("resize", resize);
@@ -1101,7 +1151,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
 resize();
 requestAnimationFrame(frame);
 panel.append(el("div", "eyebrow", "Loading tonight's wires…"));
-loadDay().then(intro).catch(err => {
+loadDay().then(resume).catch(err => {
   console.error(err);
   panel.innerHTML = ""; panel.classList.remove("stepping");
   panel.append(el("h2", "prompt", "The wires are down."));
