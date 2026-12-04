@@ -379,7 +379,7 @@ function resize() {
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   const R = rng(11);
   crowd = [];
-  for (const [row, y, size] of [[0, 0.93, 0.045], [1, 1.0, 0.055]]) {
+  for (const [row, y, size] of [[0, 0.915, 0.045], [1, 0.975, 0.055]]) {
     let x = -W * 0.02 + R() * W * 0.02;
     while (x < W * 1.02) {
       const s = H * size * (0.85 + R() * 0.3);
@@ -690,14 +690,34 @@ function drawConfetti(now, dt) {
 
 function drawCrowd(now) {
   const cheering = now < cheerUntil;
-  for (const p of crowd) {
-    let lift = 0;
-    if (cheering) lift = Math.abs(Math.sin((now - cheerFrom) / 110 + p.phase)) * H * 0.018 * Math.min(1, (cheerUntil - now) / 300);
-    const y = p.y - lift;
-    ctx.fillStyle = p.row ? "#0b0614" : "#150c24";
-    ctx.beginPath(); ctx.ellipse(p.x, y + p.s * 1.15, p.s * 1.05, p.s * 0.9, 0, Math.PI, 0); ctx.fill();     // shoulders
-    ctx.beginPath(); ctx.arc(p.x, y, p.s * 0.62, 0, 7); ctx.fill();                                        // head
-    if (p.hat) { ctx.fillRect(p.x - p.s * 0.5, y - p.s * 1.15, p.s, p.s * 0.6); ctx.fillRect(p.x - p.s * 0.8, y - p.s * 0.6, p.s * 1.6, p.s * 0.14); }
+  // back row first, then its seats, then the front row and its seats, so each row of seats hides the bodies behind it
+  for (const row of [0, 1]) {
+    const people = crowd.filter(p => p.row === row);
+    for (const p of people) {
+      let lift = 0;
+      if (cheering) lift = Math.abs(Math.sin((now - cheerFrom) / 110 + p.phase)) * H * 0.018 * Math.min(1, (cheerUntil - now) / 300);
+      const y = p.y - lift;
+      ctx.fillStyle = row ? "#0b0614" : "#150c24";
+      ctx.beginPath(); ctx.ellipse(p.x, y + p.s * 1.15, p.s * 1.05, p.s * 0.9, 0, Math.PI, 0); ctx.fill();     // shoulders (mostly hidden by the seat)
+      ctx.beginPath(); ctx.arc(p.x, y, p.s * 0.62, 0, 7); ctx.fill();                                        // head
+      if (p.hat) { ctx.fillRect(p.x - p.s * 0.5, y - p.s * 1.15, p.s, p.s * 0.6); ctx.fillRect(p.x - p.s * 0.8, y - p.s * 0.6, p.s * 1.6, p.s * 0.14); }
+    }
+    drawSeats(people, row);
+  }
+}
+
+// Velvet seat backs: one rounded back behind each head, on a continuous row so no bodies show between them.
+function drawSeats(people, row) {
+  if (!people.length) return;
+  const avg = people.reduce((t, p) => t + p.s, 0) / people.length;
+  const top = people[0].y + avg * 0.5;
+  const fill = row ? "#3a1020" : "#2a0b18", edge = row ? "#6a2238" : "#4f1a2c";
+  ctx.fillStyle = fill; ctx.fillRect(0, top + avg * 0.55, W, H - top);              // the row behind the backs
+  for (const p of people) {
+    const w = p.s * 1.75, h = H - top, x = p.x - w / 2, r = Math.min(p.s * 0.45, w / 2);
+    ctx.fillStyle = fill; roundRect(x, top, w, h + r, r); ctx.fill();
+    ctx.strokeStyle = edge; ctx.lineWidth = Math.max(1, p.s * 0.08);                   // a soft highlight along the top
+    ctx.beginPath(); ctx.moveTo(x + r * 0.4, top + r * 0.35); ctx.arcTo(x + w / 2, top - r * 0.05, x + w - r * 0.4, top + r * 0.35, w); ctx.stroke();
   }
 }
 
