@@ -186,7 +186,11 @@ details p { margin: 8px 0 0; max-width: 64ch; }
   .stage { flex: 1 1 0; min-height: 120px; border-radius: 14px; order: 2; }
   canvas#scene { aspect-ratio: auto; height: 100%; }
   .panel { flex: none; padding: 12px 14px; gap: 9px; border-radius: 14px; order: 1; }
-  .panel:not(.ticket) { min-height: 196px; }   /* answer, drumroll and result panels share one height, so the stage never jumps */
+  .panel:not(.ticket) { min-height: 196px; position: relative; }
+  /* the result fits the same height: Next sits beside the score, and the chips need no label */
+  .panel > .nextrow { position: absolute; top: 12px; right: 14px; }
+  .panel > .verdict { padding-right: 112px; }
+  .bestlbl { display: none; }   /* answer, drumroll and result panels share one height, so the stage never jumps */
   /* The question sits above the scene so the phone keyboard only covers the scene. */
   .panel > .timer { position: static; height: 5px; border-radius: 3px; background: var(--panel-2); overflow: hidden; }
   .eyebrow { font-size: 11px; }
@@ -211,6 +215,29 @@ details p { margin: 8px 0 0; max-width: 64ch; }
   .rows { gap: 7px; padding-top: 14px; }
   .row { gap: 8px; font-size: 13px; }
   .row .wire { height: 22px; }
+}
+/* Tablets and small windows: still one screen tall, scene above, panel below. */
+@media (min-width: 521px) {
+  body { padding-block: 16px; }
+  .wrap { height: max(560px, calc(100dvh - 32px)); }
+  .stage { flex: 1 1 0; min-height: 200px; }
+  canvas#scene { aspect-ratio: auto; height: 100%; }
+  .panel { flex: none; overflow-y: auto; }
+}
+/* Desktop: the circus scene on the left, the question panel beside it, all on one screen. */
+@media (min-width: 900px) {
+  .wrap {
+    max-width: 1640px; display: grid; gap: 14px 18px;
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 400px);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  header { grid-column: 1 / -1; }
+  .logo { font-size: clamp(36px, 4vw, 52px); }
+  .stage { grid-column: 1; grid-row: 2; min-height: 0; }
+  .panel { grid-column: 2; grid-row: 2; min-height: 0; justify-content: center; }
+  .panel.ticket { justify-content: flex-start; }
+  .prompt { font-size: clamp(24px, 2.2vw, 30px); }
+  .devbar { position: fixed; top: 8px; right: 12px; z-index: 5; background: var(--panel); }
 }
 @media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
 </style>
@@ -963,7 +990,7 @@ function renderVerdict(r) {
     });
     panel.append(fits);
   }
-  panel.append(el("div", "eyebrow", "Best middles"));
+  panel.append(el("div", "eyebrow bestlbl", "Best middles"));
   const best = el("div", "best");
   p.list.slice(0, 6).forEach(e => { const c = el("span", "chip" + (r.word && pluralForms(r.word).includes(e.w) ? " mine" : "")); c.append(e.w); c.append(el("span", "", String(e.s))); best.append(c); });
   panel.append(best);
@@ -971,7 +998,7 @@ function renderVerdict(r) {
   const nb = el("button", "btn next", lastPair ? "See results" : "Next pair"); nb.type = "button";
   const fill = el("i", "fill"); fill.id = "advanceFill"; nb.prepend(fill);
   nb.addEventListener("click", advance);
-  const row = el("div", "actions"); row.append(nb); panel.append(row);
+  const row = el("div", "actions nextrow"); row.append(nb); panel.append(row);
 }
 
 function shareText() {
