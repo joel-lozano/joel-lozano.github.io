@@ -1029,6 +1029,19 @@ function shareText() {
   return lines.join("\n");
 }
 
+// Shrink a title until it fits on one line, whatever font has loaded (Ultra is very wide).
+function fitOneLine(node) {
+  const fit = () => {
+    if (!node.isConnected) return;
+    node.style.whiteSpace = "nowrap"; node.style.fontSize = "";
+    let fs = parseFloat(getComputedStyle(node).fontSize);
+    while (node.scrollWidth > node.clientWidth + 1 && fs > 14) { fs -= 1; node.style.fontSize = fs + "px"; }
+  };
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(panel);
+}
+
 function end() {
   state.phase = "end"; panel.innerHTML = ""; panel.classList.remove("stepping"); panel.classList.add("ticket"); panel.style.minHeight = "";
   track("finished");
@@ -1036,9 +1049,11 @@ function end() {
   const total = totalScore();
   const stub = el("div", "stub");
   stub.append(el("div", "eyebrow", "Admit one \u00b7 Highwire \u00b7 " + dayLabel()));
-  stub.append(el("h2", "rank", rankFor(total)));
+  const rankEl = el("h2", "rank", rankFor(total));
+  stub.append(rankEl);
   stub.append(el("div", "eyebrow", total + " / " + maxScore() + " points"));
   panel.append(stub);
+  fitOneLine(rankEl);
   const rows = el("div", "rows");
   state.results.forEach((r, k) => {
     const p = PAIRS[k]; const row = el("div", "row");
