@@ -379,7 +379,7 @@ function resize() {
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   const R = rng(11);
   crowd = [];
-  for (const [row, y, size] of [[0, 0.915, 0.045], [1, 0.975, 0.055]]) {
+  for (const [row, y, size] of [[1, 0.905, 0.055]]) {
     let x = -W * 0.02 + R() * W * 0.02;
     while (x < W * 1.02) {
       const s = H * size * (0.85 + R() * 0.3);
