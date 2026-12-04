@@ -215,6 +215,7 @@ details p { margin: 8px 0 0; max-width: 64ch; }
 @media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
 </style>
 <script src="config.js"></script>
+<script data-goatcounter="https://joel-lozano.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 
@@ -794,7 +795,14 @@ function intro() {
 }
 
 let timerRAF = null;
+// GoatCounter events (visible under "Events" in the dashboard); skipped while testing with ?dev or ?day=
+function track(name) {
+  if (PARAMS.has("dev") || PARAMS.has("day")) return;
+  try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "highwire-" + name, title: "Highwire: " + name, event: true }); } catch (e) {}
+}
+
 function startRound(i) {
+  if (i === 0) track("started");
   state.i = i;
   const p = PAIRS[i];
   signs.a = p.a.toUpperCase(); signs.b = p.b.toUpperCase();
@@ -980,6 +988,7 @@ function shareText() {
 
 function end() {
   state.phase = "end"; panel.innerHTML = ""; panel.classList.remove("stepping"); panel.classList.add("ticket");
+  track("finished");
   signs.a = "BRAVO"; signs.b = "ENCORE"; resetWalker(0.5, "idle");
   const total = totalScore();
   const stub = el("div", "stub");
@@ -1007,6 +1016,7 @@ function end() {
   actions.append(copy, again, note); panel.append(actions);
   const share = el("div", "share"); panel.append(share);
   copy.addEventListener("click", () => {
+    track("shared");
     const text = shareText();
     const fallback = () => {
       share.innerHTML = ""; const ta = el("textarea"); ta.readOnly = true; ta.value = text; ta.setAttribute("aria-label", "Result text"); share.append(ta); ta.focus(); ta.select();

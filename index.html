@@ -14,6 +14,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@500;700;800&display=swap" />
+    <script data-goatcounter="https://joel-lozano.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+    <script>
+      // count tab switches (#home, #projects) as page views too
+      window.addEventListener('hashchange', function () {
+        if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: location.pathname + location.hash });
+      });
+    </script>
   </head>
   <body>
     <div id="root"></div>
