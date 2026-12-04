@@ -379,13 +379,12 @@ function resize() {
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   const R = rng(11);
   crowd = [];
-  for (const [row, y, size] of [[1, 0.905, 0.055]]) {
-    let x = -W * 0.02 + R() * W * 0.02;
-    while (x < W * 1.02) {
-      const s = H * size * (0.85 + R() * 0.3);
-      crowd.push({ row, x, y: H * y, s, phase: R() * 6, hat: R() < 0.12 });
-      x += s * (1.9 + R() * 0.5);
-    }
+  // one row of evenly spaced seats, one person per seat
+  const base = H * 0.055, pitch = base * 2.15;
+  const n = Math.ceil(W / pitch) + 1, x0 = (W - (n - 1) * pitch) / 2;
+  for (let i = 0; i < n; i++) {
+    const s = base * (0.9 + R() * 0.2);
+    crowd.push({ row: 1, x: x0 + i * pitch, y: H * 0.905, s, base, pitch, phase: R() * 6, hat: R() < 0.12 });
   }
 }
 function geo() {
@@ -690,34 +689,38 @@ function drawConfetti(now, dt) {
 
 function drawCrowd(now) {
   const cheering = now < cheerUntil;
-  // back row first, then its seats, then the front row and its seats, so each row of seats hides the bodies behind it
-  for (const row of [0, 1]) {
-    const people = crowd.filter(p => p.row === row);
-    for (const p of people) {
+  // heads first, then the seats in front of them, so only the backs of heads show
+  {
+    for (const p of crowd) {
       let lift = 0;
       if (cheering) lift = Math.abs(Math.sin((now - cheerFrom) / 110 + p.phase)) * H * 0.018 * Math.min(1, (cheerUntil - now) / 300);
       const y = p.y - lift;
-      ctx.fillStyle = row ? "#0b0614" : "#150c24";
+      ctx.fillStyle = "#0b0614";
       ctx.beginPath(); ctx.ellipse(p.x, y + p.s * 1.15, p.s * 1.05, p.s * 0.9, 0, Math.PI, 0); ctx.fill();     // shoulders (mostly hidden by the seat)
       ctx.beginPath(); ctx.arc(p.x, y, p.s * 0.62, 0, 7); ctx.fill();                                        // head
       if (p.hat) { ctx.fillRect(p.x - p.s * 0.5, y - p.s * 1.15, p.s, p.s * 0.6); ctx.fillRect(p.x - p.s * 0.8, y - p.s * 0.6, p.s * 1.6, p.s * 0.14); }
     }
-    drawSeats(people, row);
+    drawSeats(crowd);
   }
 }
 
-// Velvet seat backs: one rounded back behind each head, on a continuous row so no bodies show between them.
-function drawSeats(people, row) {
+// Theater seats: a wooden back with a velvet cushion, evenly spaced, in front of each head.
+function drawSeats(people) {
   if (!people.length) return;
-  const avg = people.reduce((t, p) => t + p.s, 0) / people.length;
-  const top = people[0].y + avg * 0.5;
-  const fill = row ? "#3a1020" : "#2a0b18", edge = row ? "#6a2238" : "#4f1a2c";
-  ctx.fillStyle = fill; ctx.fillRect(0, top + avg * 0.55, W, H - top);              // the row behind the backs
+  const { base, pitch } = people[0];
+  const top = people[0].y + base * 0.5, w = pitch * 0.86, r = base * 0.4, pad = base * 0.16;
+  ctx.fillStyle = "#2a1609"; ctx.fillRect(0, top + base * 0.6, W, H - top);           // dark wooden riser between the seats
   for (const p of people) {
-    const w = p.s * 1.75, h = H - top, x = p.x - w / 2, r = Math.min(p.s * 0.45, w / 2);
-    ctx.fillStyle = fill; roundRect(x, top, w, h + r, r); ctx.fill();
-    ctx.strokeStyle = edge; ctx.lineWidth = Math.max(1, p.s * 0.08);                   // a soft highlight along the top
-    ctx.beginPath(); ctx.moveTo(x + r * 0.4, top + r * 0.35); ctx.arcTo(x + w / 2, top - r * 0.05, x + w - r * 0.4, top + r * 0.35, w); ctx.stroke();
+    const x = p.x - w / 2;
+    const wood = ctx.createLinearGradient(0, top, 0, H);
+    wood.addColorStop(0, "#7a4a24"); wood.addColorStop(1, "#4a2a12");
+    ctx.fillStyle = wood; roundRect(x, top, w, H - top + r, r); ctx.fill();          // wooden frame
+    ctx.strokeStyle = "#a06a38"; ctx.lineWidth = Math.max(1, base * 0.06);           // lit top edge of the wood
+    ctx.beginPath(); ctx.moveTo(x + r * 0.5, top + r * 0.3); ctx.arcTo(x + w / 2, top - r * 0.05, x + w - r * 0.5, top + r * 0.3, w); ctx.stroke();
+    const velvet = ctx.createLinearGradient(0, top + pad, 0, H);
+    velvet.addColorStop(0, "#9a2238"); velvet.addColorStop(1, "#4e0f1f");
+    ctx.fillStyle = velvet; roundRect(x + pad, top + pad, w - pad * 2, H - top, r * 0.7); ctx.fill();   // velvet cushion
+    ctx.fillStyle = "rgba(255,255,255,0.08)"; roundRect(x + pad * 1.6, top + pad * 1.5, w - pad * 3.2, base * 0.12, base * 0.06); ctx.fill();  // sheen
   }
 }
 
