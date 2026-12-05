@@ -74,7 +74,7 @@ export const projects: Project[] = [
         tagline: 'Letterboxd for music: log, rate and discuss albums',
         category: 'Mobile',
         stack: ['Flutter', 'Dart', 'Firebase'],
-        links: {},
+        links: { demo: 'https://apps.apple.com/us/app/jamtrackd/id6746875125' },
     },
     {
         slug: 'lead-finder',
