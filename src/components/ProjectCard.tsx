@@ -1,19 +1,21 @@
 import type { Project } from '../data/projects';
 
-const linkLabels: Record<keyof Project['links'], string> = {
-    demo: 'Live demo',
-    code: 'Code',
-    writeup: 'Write-up',
-};
+// The whole card links to the project's main destination: the live demo, else the code, else the write-up.
+function primaryLink(links: Project['links']): string | undefined {
+    return links.demo ?? links.code ?? links.writeup;
+}
 
 export default function ProjectCard({ project, wide = false }: { project: Project; wide?: boolean }) {
-    const links = (Object.keys(linkLabels) as (keyof Project['links'])[]).filter((k) => project.links[k]);
+    const href = primaryLink(project.links);
+    // Links within this site (a #tab or a page like /highwire/) stay in the same window.
+    const internal = !!href && (href.startsWith('#') || href.startsWith('/'));
+    const className = 'card' + (wide ? ' card-wide' : '') + (href ? ' card-link' : '');
 
-    return (
-        <article className={'card' + (wide ? ' card-wide' : '')} data-category={project.category}>
+    const content = (
+        <>
             <div className='card-cover'>
                 {project.cover ? (
-                    <img src={project.cover} alt={`Screenshot of ${project.title}`} loading='lazy' />
+                    <img src={project.cover} alt='' loading='lazy' />
                 ) : (
                     <div className='cover-type' aria-hidden='true'>
                         <span>{project.title}</span>
@@ -31,18 +33,21 @@ export default function ProjectCard({ project, wide = false }: { project: Projec
                 <ul className='chips chips-sm' aria-label='Built with'>
                     {project.stack.map((s) => <li key={s} className='chip'>{s}</li>)}
                 </ul>
-                {links.length > 0 && (
-                    <p className='card-links'>
-                        {links.map((k) => {
-                            const href = project.links[k]!;
-                            // Links within this site (a #tab or a page like /highwire/) stay in the same window.
-                            return href.startsWith('#') || href.startsWith('/')
-                                ? <a key={k} href={href}>{k === 'demo' ? 'Play it' : linkLabels[k]}</a>
-                                : <a key={k} href={href} target='_blank' rel='noopener noreferrer'>{linkLabels[k]}</a>;
-                        })}
-                    </p>
-                )}
             </div>
-        </article>
+        </>
+    );
+
+    if (!href) {
+        return <article className={className} data-category={project.category}>{content}</article>;
+    }
+    return (
+        <a
+            className={className}
+            data-category={project.category}
+            href={href}
+            {...(internal ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+        >
+            {content}
+        </a>
     );
 }

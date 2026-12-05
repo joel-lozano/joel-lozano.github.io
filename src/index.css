@@ -335,8 +335,13 @@ body::before {
 .badge { padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--pop); color: #1b2410; font-weight: 600; font-size: 0.75rem; }
 .card h3 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; }
 .card-tagline { color: var(--muted); }
-.card-links { display: flex; gap: 1.1rem; font-weight: 600; font-size: 0.95rem; }
-.card-links a { color: var(--accent); text-underline-offset: 0.2em; }
+.card-link { color: inherit; text-decoration: none; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
+.card-link:hover { border-color: var(--accent); box-shadow: 0 6px 20px color-mix(in srgb, var(--ink) 10%, transparent); }
+.card-link:hover h3 { color: var(--accent); }
+.card-link:focus-visible { outline-offset: 4px; border-radius: 14px; }
+.card-link .card-cover img { transition: transform 0.3s ease; }
+.card-link:hover .card-cover img { transform: scale(1.02); }
+@media (prefers-reduced-motion: no-preference) { .card-link:hover { transform: translateY(-2px); } }
 
 @media (min-width: 860px) {
     .card-wide { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: none; }
