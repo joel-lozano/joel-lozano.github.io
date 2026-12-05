@@ -1,5 +1,4 @@
 import { aboutTags, experience, languages, profile, stack } from '../data/profile';
-import photo from '../assets/profile.jpg';
 import { GitHubIcon, LinkedInIcon, StackIcon } from '../components/Icons';
 
 // Split tags into two rows of roughly equal text length, keeping their order, so the centered rows come out about the same width.
@@ -27,7 +26,6 @@ export default function Home() {
                             <a className='btn btn-icon' href={profile.github} target='_blank' rel='noopener noreferrer' aria-label='GitHub' title='GitHub'><GitHubIcon /></a>
                         </div>
                     </div>
-                    <img className='hero-photo' src={photo} alt='Portrait of Joel Lozano' width={720} height={960} />
                 </div>
             </section>
 

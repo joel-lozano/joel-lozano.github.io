@@ -1,5 +1,6 @@
 import articleGenerator from '../assets/projects/article-generator.jpg';
 import messageBoard from '../assets/projects/message-board.jpg';
+import highwire from '../assets/projects/highwire.jpg';
 
 export type Category = 'AI' | 'Full-stack' | 'Mobile' | 'Automation';
 export type Project = {
@@ -43,6 +44,7 @@ export const projects: Project[] = [
         category: 'AI',
         year: 2026,
         stack: ['Amazon Bedrock', 'Embeddings', 'AWS Lambda', 'DynamoDB', 'Canvas'],
+        cover: highwire,
         featured: true,
         links: { demo: '/highwire/' },
     },

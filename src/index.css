@@ -163,7 +163,6 @@ body::before {
 /* ---------- Hero ---------- */
 .hero { padding-block: clamp(3rem, 7vw, 5.5rem); }
 .hero-grid { align-items: center; }
-@media (min-width: 900px) { .hero-grid { grid-template-columns: minmax(0, 1fr) 300px; gap: 4rem; } }
 .hero-text { display: grid; gap: 1.5rem; min-width: 0; }
 .hero h1 {
     font-size: clamp(3.25rem, 10vw, 7.25rem);
