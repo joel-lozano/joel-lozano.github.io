@@ -1,6 +1,7 @@
 import articleGenerator from '../assets/projects/article-generator.jpg';
 import messageBoard from '../assets/projects/message-board.jpg';
 import highwire from '../assets/projects/highwire.jpg';
+import jamtrackd from '../assets/projects/jamtrackd.jpg';
 
 export type Category = 'AI' | 'Full-stack' | 'Mobile' | 'Automation';
 export type Project = {
@@ -74,6 +75,7 @@ export const projects: Project[] = [
         tagline: 'Letterboxd for music: log, rate and discuss albums',
         category: 'Mobile',
         stack: ['Flutter', 'Dart', 'Firebase'],
+        cover: jamtrackd,
         links: { demo: 'https://apps.apple.com/us/app/jamtrackd/id6746875125' },
     },
     {
