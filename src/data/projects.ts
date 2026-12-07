@@ -1,5 +1,4 @@
 import articleGenerator from '../assets/projects/article-generator.jpg';
-import messageBoard from '../assets/projects/message-board.jpg';
 import highwire from '../assets/projects/highwire.jpg';
 import jamtrackd from '../assets/projects/jamtrackd.jpg';
 
@@ -58,16 +57,6 @@ export const projects: Project[] = [
         stack: ['OpenAI API', 'DALL·E', 'Azure Speech', 'Azure'],
         cover: articleGenerator,
         links: { demo: 'https://jlz-article-generator.azurewebsites.net' },
-    },
-    {
-        slug: 'message-board',
-        title: 'Message Board',
-        tagline: 'Full-stack posting app with GitHub sign-in',
-        category: 'Full-stack',
-        year: 2023,
-        stack: ['TypeScript', 'Next.js', 'Prisma', 'OAuth'],
-        cover: messageBoard,
-        links: { demo: 'https://jlz-message-board.vercel.app' },
     },
     {
         slug: 'jamtrackd',
