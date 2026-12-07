@@ -1,4 +1,5 @@
 import type { Project } from '../data/projects';
+import { GitHubIcon } from './Icons';
 
 // The whole card links to the project's main destination: the live demo, else the code, else the write-up.
 function primaryLink(links: Project['links']): string | undefined {
@@ -9,6 +10,10 @@ export default function ProjectCard({ project, wide = false }: { project: Projec
     const href = primaryLink(project.links);
     // Links within this site (a #tab or a page like /highwire/) stay in the same window.
     const internal = !!href && (href.startsWith('#') || href.startsWith('/'));
+    // "owner/repo" when the card's only destination is a GitHub repository.
+    const repo = !project.links.demo && href?.startsWith('https://github.com/')
+        ? href.replace('https://github.com/', '').replace(/\/$/, '')
+        : undefined;
     const className = 'card' + (wide ? ' card-wide' : '') + (href ? ' card-link' : '');
 
     const content = (
@@ -16,6 +21,13 @@ export default function ProjectCard({ project, wide = false }: { project: Projec
             <div className='card-cover'>
                 {project.cover ? (
                     <img src={project.cover} alt='' loading='lazy' />
+                ) : repo ? (
+                    // Code-only project: a GitHub-style cover so it's clear the card opens the repo.
+                    <div className='cover-code' aria-hidden='true'>
+                        <GitHubIcon />
+                        <span className='cover-repo'>{repo}</span>
+                        <span className='cover-code-label'>View code on GitHub</span>
+                    </div>
                 ) : (
                     <div className='cover-type' aria-hidden='true'>
                         <span>{project.title}</span>

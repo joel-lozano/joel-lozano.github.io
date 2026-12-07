@@ -78,7 +78,7 @@ export const projects: Project[] = [
     },
     {
         slug: 'lead-finder',
-        title: 'Lead Finder',
+        title: 'Contractor Lead Finder',
         tagline: 'Finds small-business contacts and emails you the list',
         category: 'Automation',
         stack: ['Python', 'Bing Search API', 'SQLite'],

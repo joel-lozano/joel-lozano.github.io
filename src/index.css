@@ -318,6 +318,21 @@ body::before {
     background: var(--cover-fullstack);
     color: var(--cover-ink);
 }
+.cover-code {
+    height: 100%;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.6rem;
+    padding: 1.25rem;
+    background: #0d1117;
+    color: #e6edf3;
+    text-align: center;
+}
+.cover-code svg { width: 4.5rem; height: 4.5rem; margin-bottom: 0.4rem; }
+.cover-repo { font-family: var(--font-mono); font-size: 1rem; overflow-wrap: anywhere; }
+.cover-code-label { font-size: 0.85rem; color: #9198a1; }
+.card-link:hover .cover-code-label { color: #e6edf3; }
 .card[data-category='AI'] .cover-type { background: var(--cover-ai); }
 .card[data-category='Mobile'] .cover-type { background: var(--cover-mobile); }
 .card[data-category='Automation'] .cover-type { background: var(--cover-automation); }
