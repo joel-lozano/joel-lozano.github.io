@@ -66,8 +66,6 @@ export const projects: Project[] = [
     },
 ];
 
-export const categories: Category[] = ['AI', 'Full-stack', 'Mobile', 'Automation'];
-
 /** Featured first, then newest, then undated. */
 export function sortProjects(list: Project[]): Project[] {
     return [...list].sort((a, b) => {
