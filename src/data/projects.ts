@@ -1,4 +1,3 @@
-import articleGenerator from '../assets/projects/article-generator.jpg';
 import highwire from '../assets/projects/highwire.jpg';
 import jamtrackd from '../assets/projects/jamtrackd.jpg';
 
@@ -47,16 +46,6 @@ export const projects: Project[] = [
         cover: highwire,
         featured: true,
         links: { demo: '/highwire/' },
-    },
-    {
-        slug: 'article-generator',
-        title: 'Article Generator',
-        tagline: 'Type a topic, get an illustrated article read aloud',
-        category: 'AI',
-        year: 2023,
-        stack: ['OpenAI API', 'DALL·E', 'Azure Speech', 'Azure'],
-        cover: articleGenerator,
-        links: { demo: 'https://jlz-article-generator.azurewebsites.net' },
     },
     {
         slug: 'jamtrackd',
