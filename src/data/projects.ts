@@ -45,7 +45,7 @@ export const projects: Project[] = [
         stack: ['Amazon Bedrock', 'Embeddings', 'AWS Lambda', 'DynamoDB', 'Canvas'],
         cover: highwire,
         featured: true,
-        links: { demo: '/highwire/' },
+        links: { demo: 'https://playhighwire.com/' },
     },
     {
         slug: 'jamtrackd',

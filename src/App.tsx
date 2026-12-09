@@ -4,9 +4,9 @@ import Home from './pages/Home';
 import Projects from './pages/Projects';
 
 // Tabs are plain hashes (#home, #projects) so links work on GitHub Pages without a router.
-// Highwire is its own full-screen page at /highwire/; old #highwire links go there.
+// Highwire lives at playhighwire.com; old #highwire links go there.
 const readTab = (): Tab => {
-    if (window.location.hash === '#highwire') window.location.replace('/highwire/');
+    if (window.location.hash === '#highwire') window.location.replace('https://playhighwire.com/');
     return window.location.hash === '#projects' ? 'projects' : 'home';
 };
 

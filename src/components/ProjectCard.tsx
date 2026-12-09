@@ -8,8 +8,8 @@ function primaryLink(links: Project['links']): string | undefined {
 
 export default function ProjectCard({ project, wide = false }: { project: Project; wide?: boolean }) {
     const href = primaryLink(project.links);
-    // Links within this site (a #tab or a page like /highwire/) stay in the same window.
-    const internal = !!href && (href.startsWith('#') || href.startsWith('/'));
+    // Links within this site (a #tab or a page like /highwire/), and Joel's own game site, stay in the same window.
+    const internal = !!href && (href.startsWith('#') || href.startsWith('/') || href.startsWith('https://playhighwire.com'));
     // "owner/repo" when the card's only destination is a GitHub repository.
     const repo = !project.links.demo && href?.startsWith('https://github.com/')
         ? href.replace('https://github.com/', '').replace(/\/$/, '')
