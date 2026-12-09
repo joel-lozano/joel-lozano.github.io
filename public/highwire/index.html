@@ -258,6 +258,10 @@ details p { margin: 8px 0 0; max-width: 64ch; }
 @media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
 </style>
 <script src="config.js"></script>
+<script>
+  // Label page views with the site they came from, so playhighwire.com/ and the portfolio's / stay separate.
+  window.goatcounter = { path: function (p) { return location.host + p; } };
+</script>
 <script data-goatcounter="https://joel-lozano.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
