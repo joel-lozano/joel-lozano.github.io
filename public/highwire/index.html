@@ -1067,7 +1067,7 @@ function shareText() {
     for (let k = 0; k < slots; k++) s += k === pos ? (r.s < FALL_BELOW ? "✕" : "●") : "─";
     lines.push("▕" + s + "▏ " + (r.s < FALL_BELOW ? "fell" : r.s) + " " + tierEmoji(r.s));
   });
-  lines.push("", totalScore() + "/" + maxScore() + " · " + rankFor(totalScore()));
+  lines.push("", totalScore() + "/" + maxScore() + " · " + rankFor(totalScore()), "playhighwire.com");
   return lines.join("\n");
 }
 
