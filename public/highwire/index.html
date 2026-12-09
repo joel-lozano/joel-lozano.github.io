@@ -839,7 +839,7 @@ function loadSaved() {
 function resume() {
   const saved = loadSaved();
   if (saved) {
-    state.results = saved.results.slice(0, PAIRS.length).filter(Boolean);
+    state.results = saved.results.slice(0, PAIRS.length).filter(Boolean).map(settle);
     if (saved.done || state.results.length >= PAIRS.length) return end();
   }
   intro();
@@ -1005,9 +1005,19 @@ async function submit(raw) {
   }
 }
 
+// Where a scored guess stands on the wire. The raw lean comes from how well the word fits each
+// side, but a better score pulls it toward the middle: 100 is dead center, and only weaker
+// answers show a clear lean. Falls keep their full lean so the walker tips the right way.
+function settle(r) {
+  if (!r || r.settled || r.s < FALL_BELOW) return r;
+  const k = Math.min(1, (r.s - FALL_BELOW) / (100 - FALL_BELOW));
+  return { ...r, t: 0.5 + (r.t - 0.5) * (1 - k * k), settled: true };
+}
+
 function timeUp() { finish({ word: null, fa: 0, fb: 0, s: 0, t: 0.04 }); }
 
 function finish(r) {
+  r = settle(r);
   state.phase = "result"; state.advanceAt = 0;
   cancelAnimationFrame(timerRAF); TIMER.hidden = true;
   if (r.s < FALL_BELOW) r.s = 0;           // a fall scores nothing
