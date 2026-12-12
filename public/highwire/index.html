@@ -328,15 +328,40 @@ function pluralForms(w) {
   else out.push(w + "s");
   return [...new Set(out)];
 }
-function lookup(p, text) {
+// Other forms of the same word: striped -> stripe, baking -> bake, spotted -> spot.
+// Only stems that are real answers in today's puzzle count, so nothing is made up.
+// Words that look like a form of another word but mean something else.
+const NOT_FAMILY = new Set("fishing spacing tubing trolling evening morning ceiling wedding pudding sibling wicked naked sacred hundred kindred ragged rugged bearing herring darling".split(" "));
+function familyStems(w) {
+  if (NOT_FAMILY.has(w)) return [];
+  const out = [], add = x => { if (x.length >= 3 && x !== w) out.push(x); };
+  const undouble = x => (x.length > 3 && x[x.length - 1] === x[x.length - 2] && !"aeiouls".includes(x[x.length - 1])) ? x.slice(0, -1) : null;
+  if (w.length >= 5 && w.endsWith("ied")) add(w.slice(0, -3) + "y");              // carried -> carry
+  else if (w.length >= 5 && w.endsWith("ed")) {                                    // striped -> stripe, painted -> paint, spotted -> spot
+    const b = w.slice(0, -2); add(b); add(w.slice(0, -1)); const u = undouble(b); if (u) add(u);
+  }
+  if (w.length >= 6 && w.endsWith("ing")) {                                        // baking -> bake, painting -> paint, running -> run
+    const b = w.slice(0, -3); add(b); add(b + "e"); const u = undouble(b); if (u) add(u);
+  }
+  return out;
+}
+function lookupForms(p, toks, word) {
   // Singular and plural count as one answer; the puzzle file already gives
   // every form in it the best score, so the first form found is the answer.
-  const toks = text.split(" "), last = toks.pop();
-  for (const f of pluralForms(last)) {
-    const e = p.words[[...toks, f].join(" ")];
-    if (e) return { w: text, fa: e[0], fb: e[1], s: e[2], t: e[0] + e[1] ? e[1] / (e[0] + e[1]) : 0.5 };
-  }
+  for (const f of pluralForms(word)) { const e = p.words[[...toks, f].join(" ")]; if (e) return e; }
   return null;
+}
+function lookup(p, text) {
+  // Other forms of the same word (striped / stripe, baking / bake) count too:
+  // a single-word guess gets the best score among its forms in today's puzzle.
+  const toks = text.split(" "), last = toks.pop();
+  let best = lookupForms(p, toks, last);
+  if (!toks.length) for (const st of familyStems(last)) {
+    const e = lookupForms(p, [], st);
+    if (e && (!best || e[2] > best[2])) best = e;
+  }
+  if (!best) return null;
+  return { w: text, fa: best[0], fb: best[1], s: best[2], t: best[0] + best[1] ? best[1] / (best[0] + best[1]) : 0.5 };
 }
 function localDate() {
   const d = new Date();
