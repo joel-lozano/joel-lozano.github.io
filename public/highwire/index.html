@@ -331,19 +331,57 @@ function pluralForms(w) {
 // Other forms of the same word: striped -> stripe, baking -> bake, spotted -> spot.
 // Only stems that are real answers in today's puzzle count, so nothing is made up.
 // Words that look like a form of another word but mean something else.
-const NOT_FAMILY = new Set("fishing spacing tubing trolling evening morning ceiling wedding pudding sibling wicked naked sacred hundred kindred ragged rugged bearing herring darling".split(" "));
+// NOT_FAMILY: don't break these down (fishing is not fish). NOT_DERIVED: don't build these from a
+// shorter word (state is not station, base is not basement).
+const NOT_FAMILY = new Set(("fishing spacing tubing trolling evening morning ceiling wedding pudding sibling wicked naked sacred hundred kindred ragged rugged bearing herring darling " +
+  "station nation ration apartment department basement compartment business witness finance sentence").split(" "));
+const NOT_DERIVED = new Set("station nation ration apartment department basement compartment business witness sentence".split(" "));
+
+// -ed / -ing: striped -> stripe, painted -> paint, spotted -> spot, baking -> bake, running -> run
 function familyStems(w) {
   if (NOT_FAMILY.has(w)) return [];
   const out = [], add = x => { if (x.length >= 3 && x !== w) out.push(x); };
   const undouble = x => (x.length > 3 && x[x.length - 1] === x[x.length - 2] && !"aeiouls".includes(x[x.length - 1])) ? x.slice(0, -1) : null;
   if (w.length >= 5 && w.endsWith("ied")) add(w.slice(0, -3) + "y");              // carried -> carry
-  else if (w.length >= 5 && w.endsWith("ed")) {                                    // striped -> stripe, painted -> paint, spotted -> spot
+  else if (w.length >= 5 && w.endsWith("ed")) {
     const b = w.slice(0, -2); add(b); add(w.slice(0, -1)); const u = undouble(b); if (u) add(u);
   }
-  if (w.length >= 6 && w.endsWith("ing")) {                                        // baking -> bake, painting -> paint, running -> run
+  if (w.length >= 6 && w.endsWith("ing")) {
     const b = w.slice(0, -3); add(b); add(b + "e"); const u = undouble(b); if (u) add(u);
   }
   return out;
+}
+
+// Word families, both ways: graduate <-> graduation, connect <-> connection, explore <-> exploration,
+// amaze <-> amazement, dark <-> darkness, perform <-> performance, magic <-> magical.
+// (Not -er: a baker is a person, not the act of baking.)
+function wordFamily(w) {
+  const out = [], add = x => { if (x.length >= 3 && x !== w) out.push(x); };
+  const cut = n => w.slice(0, -n);
+  // derived form -> base
+  if (w.length >= 7 && w.endsWith("ation")) { add(cut(5)); add(cut(5) + "e"); add(cut(3) + "e"); }  // inform, explore, graduate
+  else if (w.length >= 6 && w.endsWith("ion")) { add(cut(3)); add(cut(3) + "e"); }                // connect, complete, pollute
+  if (w.length >= 7 && w.endsWith("ment")) add(cut(4));                                            // amazement -> amaze
+  if (w.length >= 7 && w.endsWith("iness")) add(cut(5) + "y");                                     // happiness -> happy
+  else if (w.length >= 7 && w.endsWith("ness")) add(cut(4));                                       // darkness -> dark
+  if (w.length >= 8 && (w.endsWith("ance") || w.endsWith("ence"))) add(cut(4));                    // performance -> perform
+  if (w.length >= 7 && w.endsWith("ical")) add(cut(2));                                            // magical -> magic
+  // base -> derived form
+  if (/(ate|ete|ute)$/.test(w)) add(cut(1) + "ion");                                               // graduate -> graduation
+  if (/(ct|ss)$/.test(w)) add(w + "ion");                                                          // connect -> connection
+  if (w.endsWith("e")) add(cut(1) + "ation");                                                      // explore -> exploration
+  add(w + "ation"); add(w + "ment"); add(w + "ness"); add(w + "ance"); add(w + "ence");
+  if (w.endsWith("y")) add(cut(1) + "iness");
+  if (w.endsWith("ic")) add(w + "al");
+  return out;
+}
+
+// Every other form of a one-word guess worth checking against today's puzzle.
+function relatedWords(w) {
+  if (NOT_FAMILY.has(w)) return [];
+  const stems = familyStems(w), out = [...stems, ...wordFamily(w)];
+  for (const st of stems) out.push(...wordFamily(st));                                             // graduated -> graduate -> graduation
+  return [...new Set(out)].filter(x => x !== w && !NOT_DERIVED.has(x));
 }
 function lookupForms(p, toks, word) {
   // Singular and plural count as one answer; the puzzle file already gives
@@ -352,11 +390,11 @@ function lookupForms(p, toks, word) {
   return null;
 }
 function lookup(p, text) {
-  // Other forms of the same word (striped / stripe, baking / bake) count too:
+  // Other forms of the same word (striped / stripe, graduate / graduation) count too:
   // a single-word guess gets the best score among its forms in today's puzzle.
   const toks = text.split(" "), last = toks.pop();
   let best = lookupForms(p, toks, last);
-  if (!toks.length) for (const st of familyStems(last)) {
+  if (!toks.length) for (const st of relatedWords(last)) {
     const e = lookupForms(p, [], st);
     if (e && (!best || e[2] > best[2])) best = e;
   }
